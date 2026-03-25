@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Machine Learning Prediction</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Predicteur Machine Learning</h1>
+        
+        <div class="form-group">
+            <label>Features (separees par des virgules):</label>
+            <input type="text" id="features" placeholder="2000, 3, 2, 50000">
+        </div>
+        
+        <button onclick="predict()">Predire</button>
+        
+        <div id="result" class="result hidden">
+            <h3>Resultat:</h3>
+            <p>Prediction: <strong id="prediction"></strong></p>
+            <p>Confiance: <strong id="confidence"></strong></p>
+        </div>
+    </div>
+    
+    <script>
+        async function predict() {
+            const featuresInput = document.getElementById('features').value;
+            const features = featuresInput.split(',').map(x => parseFloat(x.trim()));
+            
+            try {
+                const response = await fetch('http://localhost:8000/predict', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({features})
+                });
+                
+                const data = await response.json();
+                document.getElementById('prediction').textContent = data.prediction.toFixed(2);
+                document.getElementById('confidence').textContent = (data.confidence * 100).toFixed(1) + '%';
+                document.getElementById('result').classList.remove('hidden');
+            } catch (error) {
+                alert('Erreur: ' + error);
+            }
+        }
+    </script>
+</body>
+</html>
